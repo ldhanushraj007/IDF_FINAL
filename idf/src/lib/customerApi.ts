@@ -243,40 +243,42 @@ export async function upsertProfile(
 
 // ── Razorpay ──────────────────────────────────────────────────────────────────
 
-export async function createRazorpayOrder(amountPaise: number, orderCode: string, userEmail: string) {
-  if (isSheetsConfigured) {
-    try {
-      const r = await post<{ order_id: string; amount: number; currency: string }>('create_razorpay_order', {
-        amountPaise,
-        orderCode,
-        userEmail,
-      });
-      if (r.ok && r.data?.order_id) {
-        return r.data;
-      }
-    } catch {
-      /* fallback to client test order id below */
-    }
+export async function createRazorpayOrder(amountPaise: number, orderCode: string, _userEmail?: string) {
+  const res = await fetch('/api/create-order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      amount: Math.round(amountPaise),
+      currency: 'INR',
+      receipt: orderCode,
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.order_id) {
+    throw new Error(data?.error || 'Failed to create Razorpay order. Please try again.');
   }
 
-  // Client-side Test Order fallback when Razorpay backend is in test/dev mode
-  return {
-    order_id: `rzp_test_${orderCode}`,
-    amount: amountPaise,
-    currency: 'INR',
-  };
+  return data as { order_id: string; amount: number; currency: string };
 }
 
 export async function verifyRazorpayPayment(paymentId: string, orderId: string, signature: string) {
-  if (isSheetsConfigured) {
-    try {
-      const r = await post('verify_razorpay_payment', { paymentId, orderId, signature });
-      if (r.ok) return r;
-    } catch {
-      /* fallback */
-    }
+  const res = await fetch('/api/verify-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      razorpay_payment_id: paymentId,
+      razorpay_order_id: orderId,
+      razorpay_signature: signature,
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.verified) {
+    throw new Error(data?.error || 'Payment signature verification failed.');
   }
-  return { ok: true, verified: true };
+
+  return { ok: true, verified: true, order_id: data.order_id, payment_id: data.payment_id };
 }
 
 // ── Orders ─────────────────────────────────────────────────────────────────────

@@ -1,11 +1,26 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BUSINESS, WA_VISIT } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 
 export default function LookbookPage() {
-  useEffect(() => {
-    document.title = `Lookbook | ${BUSINESS.name}`;
-  }, []);
+  useSeo({
+    title: `Lookbook — Bridal & Couture Fabric Inspiration | ${BUSINESS.name}`,
+    description:
+      'Explore editorial bridal silhouettes, zardozi mirrorwork drapes, Banarasi brocade bolts, and silk satin rolls from InDesign Fabrics, Bengaluru.',
+    path: '/lookbook',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ImageGallery',
+        name: `${BUSINESS.name} Lookbook`,
+        description: 'Curated editorial drapes, bridal lehengas, brocade bolts, and luxury silk rolls.',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Lookbook', path: '/lookbook' },
+      ]),
+    ],
+  });
 
   return (
     <div className="bg-[#FAF7F5] text-[#1F1916] min-h-screen">

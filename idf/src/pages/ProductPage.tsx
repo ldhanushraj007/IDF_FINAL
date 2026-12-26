@@ -5,7 +5,8 @@ import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
-import { inr, waLink } from '../lib/constants';
+import { BUSINESS, SITE_URL, inr, waLink } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 import FrequentlyViewedTogether from '../components/recommendations/FrequentlyViewedTogether';
 import RecentlyViewed from '../components/recommendations/RecentlyViewed';
 import { useTrackProductView } from '../lib/useTrackInteraction';
@@ -42,6 +43,62 @@ export default function ProductPage() {
 
   // Unified image list: main image first, followed by extra gallery images
   const images = useMemo(() => getProductGallery(item), [item]);
+
+  const productJsonLd = useMemo(() => {
+    if (!item) return undefined;
+    const productUrl = `${SITE_URL}/shop/product/${item.id}`;
+    const absoluteImages = images.map((img) =>
+      /^https?:\/\//i.test(img) ? img : `${SITE_URL}${img.startsWith('/') ? img : `/${img}`}`
+    );
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: item.name,
+        description: item.details || item.blurb || `${item.name} — ${item.category} fabric available by the metre at ${BUSINESS.name}, Bengaluru.`,
+        sku: item.id,
+        category: item.category,
+        image: absoluteImages,
+        brand: {
+          '@type': 'Brand',
+          name: 'InDesign Fabrics',
+        },
+        offers: {
+          '@type': 'Offer',
+          url: productUrl,
+          priceCurrency: 'INR',
+          price: item.pricePerMetre,
+          availability:
+            item.stock === 'out'
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: {
+            '@type': 'Organization',
+            name: BUSINESS.name,
+          },
+        },
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Shop', path: '/shop' },
+        { name: item.name, path: `/shop/product/${item.id}` },
+      ]),
+    ];
+  }, [item, images]);
+
+  useSeo({
+    title: item
+      ? `${item.name} — ${item.category} Fabric | ${BUSINESS.name}`
+      : `Fabric Details | ${BUSINESS.name}`,
+    description: item
+      ? `${item.name} at ${inr(item.pricePerMetre)}/metre. ${item.composition ? `${item.composition}. ` : ''}${item.blurb || 'Available by the metre online across India and at our Commercial Street, Bengaluru showroom.'}`
+      : `Discover luxury designer and bridal fabrics at ${BUSINESS.name}, Bengaluru.`,
+    path: item ? `/shop/product/${item.id}` : '/shop',
+    image: item?.image || '/images/og.jpg',
+    type: 'product',
+    jsonLd: productJsonLd,
+  });
 
   useEffect(() => {
     setActiveImage(0);

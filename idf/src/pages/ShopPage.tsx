@@ -8,6 +8,7 @@ import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
 import { DEFAULT_CATEGORIES } from '../lib/categories';
 import { BUSINESS, inr, waLink } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 import type { Item } from '../data/catalog';
 
 type FilterType = 'all' | Tag | string;
@@ -114,6 +115,42 @@ export default function ShopPage() {
   }, [filter, sort, catalog, searchQuery, maxPrice]);
 
   const activeLabel = categoryFilters.find(f => f.id === filter)?.label ?? 'All Fabrics';
+
+  const seoPath = filter === 'all' ? '/shop' : `/shop/${filter}`;
+  const seoTitle =
+    filter === 'all'
+      ? `Shop Designer & Bridal Fabrics Online | ${BUSINESS.name}`
+      : `${activeLabel} Fabrics in Bangalore | ${BUSINESS.name}`;
+  const seoDescription =
+    filter === 'all'
+      ? `Browse all designer, bridal, silk, organza, brocade, printed and plain fabrics by the metre at ${BUSINESS.name}, Commercial Street, Bengaluru. Free shipping above ₹5,000.`
+      : `Explore our curated ${activeLabel.toLowerCase()} fabrics cut by the metre. Visit our Commercial Street showroom in Bengaluru or order online across India.`;
+
+  useSeo({
+    title: seoTitle,
+    description: seoDescription,
+    path: seoPath,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: seoTitle,
+        description: seoDescription,
+      },
+      buildBreadcrumbSchema(
+        filter === 'all'
+          ? [
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+            ]
+          : [
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+              { name: activeLabel, path: `/shop/${filter}` },
+            ]
+      ),
+    ],
+  });
 
   return (
     <div className="bg-[#FAF7F5] text-[#1F1916] min-h-screen">

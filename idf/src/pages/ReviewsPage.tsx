@@ -3,6 +3,8 @@ import { Star, MessageSquarePlus, Check, X } from 'lucide-react';
 import { loadReviews, submitCustomerReview } from '../lib/reviewSource';
 import { useAuth } from '../context/AuthContext';
 import { useCatalog } from '../context/CatalogContext';
+import { BUSINESS } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 import type { Review } from '../data/reviews';
 
 export default function ReviewsPage() {
@@ -14,6 +16,17 @@ export default function ReviewsPage() {
 
   const { profile, user } = useAuth();
   const { items } = useCatalog();
+
+  useSeo({
+    title: `Customer Reviews & Testimonials | ${BUSINESS.name}`,
+    description:
+      'Read verified 4.9-star reviews from brides, designers, and boutiques shopping at InDesign Fabrics, Commercial Street, Bengaluru.',
+    path: '/reviews',
+    jsonLd: buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Reviews', path: '/reviews' },
+    ]),
+  });
 
   // Form State
   const [name, setName] = useState('');

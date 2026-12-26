@@ -1,7 +1,18 @@
 import { Instagram, MapPin, MessageCircle, Phone, Clock } from 'lucide-react';
 import { BUSINESS, WA_VISIT } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 
 export default function VisitPage() {
+  useSeo({
+    title: `Visit Our Showroom — Commercial Street, Bengaluru | ${BUSINESS.name}`,
+    description:
+      'Visit InDesign Fabrics at Shop No. 32, Ibrahim Sahib Street, Parallel to Commercial Street, Shivaji Nagar, Bengaluru 560001. Open daily 11:00 AM – 9:30 PM.',
+    path: '/visit',
+    jsonLd: buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Visit Us', path: '/visit' },
+    ]),
+  });
   return (
     <>
       {/* Hero */}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
-import { inr } from '../lib/constants';
+import { BUSINESS, inr } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 
 const CATEGORY_CARDS = [
   {
@@ -31,6 +32,26 @@ const CATEGORY_CARDS = [
 
 export default function CollectionsPage() {
   const { available } = useCatalog();
+
+  useSeo({
+    title: `Collections — Bridal, Heritage & Contemporary Edits | ${BUSINESS.name}`,
+    description:
+      'Explore curated Bridal, Heritage Weaves, Pure Silks, Gold & Zardozi, and Contemporary fabric edits at InDesign Fabrics in Bengaluru.',
+    path: '/collections',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: `Fabric Collections | ${BUSINESS.name}`,
+        description:
+          'Curated bridal, heritage handloom, pure silk, and contemporary designer fabric collections.',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Collections', path: '/collections' },
+      ]),
+    ],
+  });
 
   const bridalItems = available.filter(i => i.category === 'Bridal').slice(0, 3);
   const heritageItems = available.filter(i => i.category === 'Heritage').slice(0, 3);

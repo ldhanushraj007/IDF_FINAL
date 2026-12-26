@@ -1,3 +1,11 @@
+/**
+ * Canonical public site URL.
+ * Override anytime via VITE_SITE_URL in Vercel Environment Variables (no code edit needed).
+ */
+export const SITE_URL = (
+  import.meta.env.VITE_SITE_URL || 'https://www.indesignfabrics.com'
+).replace(/\/$/, '');
+
 /** Central business information — everything on the site reads from here. */
 export const BUSINESS = {
   name: 'In Design Luxury Fabrics',
@@ -54,10 +62,11 @@ export const UPI = {
 
 /**
  * Payment.
+ * Key ID comes ONLY from VITE_RAZORPAY_KEY_ID. Never hardcode keys or secrets.
  */
 export const RAZORPAY = {
-  keyId: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_TWJWqNswp8gSw8',
-  enabled: Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_TWJWqNswp8gSw8'),
+  keyId: import.meta.env.VITE_RAZORPAY_KEY_ID || '',
+  enabled: Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID),
 } as const;
 
 /** Order settings. */

@@ -2,8 +2,26 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, MessageCircle, Mail, Clock, CheckCircle } from 'lucide-react';
 import { BUSINESS, WA_DEFAULT, waLink } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 
 export default function ContactPage() {
+  useSeo({
+    title: `Contact Us — Wholesale, Bridal & Fabric Enquiries | ${BUSINESS.name}`,
+    description:
+      'Contact InDesign Fabrics in Bengaluru for bridal consultations, wholesale fabric pricing, video walkthroughs, and pan-India orders. Call or WhatsApp +91 88848 53153.',
+    path: '/contact',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: `Contact ${BUSINESS.name}`,
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Contact Us', path: '/contact' },
+      ]),
+    ],
+  });
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);

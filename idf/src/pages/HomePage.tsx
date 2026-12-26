@@ -4,6 +4,7 @@ import { ChevronRight, ChevronLeft, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCatalog } from '../context/CatalogContext';
 import { BUSINESS, inr, waLink } from '../lib/constants';
+import { useSeo } from '../lib/seo';
 import Reveal from '../components/Reveal';
 import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
@@ -87,9 +88,13 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    document.title = `IN DESIGN — Luxury Fabrics, Bengaluru`;
-  }, []);
+  useSeo({
+    title: 'InDesign Fabrics | Designer & Bridal Fabrics in Bangalore',
+    description:
+      'Shop designer, bridal, embroidered, silk, organza, brocade and heritage handloom fabrics by the metre at InDesign Fabrics, Commercial Street, Bengaluru. Pan-India delivery available.',
+    path: '/',
+    image: '/images/og.jpg',
+  });
 
   const activeSlide = HERO_SLIDES[currentSlide];
 

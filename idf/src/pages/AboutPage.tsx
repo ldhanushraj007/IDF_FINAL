@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Award, Gem, Globe2, HandHeart, Sparkles, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BUSINESS, WA_VISIT } from '../lib/constants';
+import { buildBreadcrumbSchema, useSeo } from '../lib/seo';
 
 const VALUES = [
   {
@@ -40,9 +41,25 @@ const VALUES = [
 export default function AboutPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    document.title = `About Us | ${BUSINESS.name}`;
-  }, []);
+  useSeo({
+    title: `About Us — Our Story & Craftsmanship | ${BUSINESS.name}`,
+    description:
+      'Discover InDesign Fabrics in Shivaji Nagar, Bengaluru — direct-from-loom designer, bridal, and heritage silk fabrics inspected by hand with pan-India delivery.',
+    path: '/about',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: `About ${BUSINESS.name}`,
+        description:
+          'Curated couture, bridal, and heritage handloom fabrics sourced directly from Indian weaving clusters.',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'About Us', path: '/about' },
+      ]),
+    ],
+  });
 
 
   return (
